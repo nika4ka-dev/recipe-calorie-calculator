@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NutriRecipe — Calorie Calculator</title>
+  <meta name="description" content="Track your home recipes and calculate calories per serving with NutriRecipe, the smart calorie calculator for home cooks." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">🥗</span>
+        <span class="logo-text">NutriRecipe</span>
+      </div>
+      <nav class="nav">
+        <button class="nav-btn active" id="nav-recipes" onclick="showPage('recipes')">My Recipes</button>
+        <button class="nav-btn" id="nav-add" onclick="showPage('add')">+ New Recipe</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Page: My Recipes -->
+  <main class="page" id="page-recipes">
+    <div class="page-header">
+      <h1>My Recipes</h1>
+      <p class="subtitle">Track your home-cooked meals and their nutritional info</p>
+    </div>
+
+    <div class="search-bar-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" class="search-input" placeholder="Search recipes…" oninput="filterRecipes()" />
+    </div>
+
+    <div id="recipes-grid" class="recipes-grid">
+      <!-- Populated by JS -->
+    </div>
+
+    <div id="empty-state" class="empty-state hidden">
+      <div class="empty-icon">🍳</div>
+      <h2>No recipes yet</h2>
+      <p>Start by adding your first home recipe!</p>
+      <button class="btn-primary" onclick="showPage('add')">+ Add Recipe</button>
+    </div>
+  </main>
+
+  <!-- Page: Add / Edit Recipe -->
+  <main class="page hidden" id="page-add">
+    <div class="page-header">
+      <h1 id="form-title">New Recipe</h1>
+      <p class="subtitle">Fill in your recipe details and add ingredients</p>
+    </div>
+
+    <div class="form-card">
+      <!-- Smart Import Section -->
+      <div class="form-section" style="margin-bottom: 40px; border-bottom: 1px solid var(--border); padding-bottom: 24px;">
+        <h2 class="section-label" style="display:flex; align-items:center; gap:8px;">
+          <span>🪄 Smart Paste Import</span>
+        </h2>
+        <div id="import-text-container">
+          <textarea id="import-text" placeholder="Paste your ingredient list here...&#10;Example:&#10;500g chicken breast&#10;2 cups pasta&#10;1 onion" rows="6"></textarea>
+          <button class="btn-primary" style="width:100%; margin-top:12px; padding: 12px;" onclick="smartImport()">✨ Parse & Add All Ingredients</button>
+        </div>
+        <p class="manual-hint" style="margin-top:12px; text-align:center">Copy/paste ingredients from any website or note to import them instantly.</p>
+      </div>
+
+
+      <div class="form-section">
+
+        <h2 class="section-label">Recipe Info</h2>
+        <div class="form-row">
+          <div class="field">
+            <label for="recipe-name">Recipe Name</label>
+            <input type="text" id="recipe-name" placeholder="e.g. Grandma's Lasagna" />
+          </div>
+          <div class="field field-sm">
+            <label for="recipe-servings">Servings</label>
+            <input type="number" id="recipe-servings" placeholder="4" min="1" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="recipe-category">Category</label>
+          <select id="recipe-category">
+            <option value="Breakfast">🌅 Breakfast</option>
+            <option value="Lunch">☀️ Lunch</option>
+            <option value="Dinner" selected>🌙 Dinner</option>
+            <option value="Snack">🍎 Snack</option>
+            <option value="Dessert">🍰 Dessert</option>
+            <option value="Drink">🥤 Drink</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="recipe-notes">Notes (optional)</label>
+          <textarea id="recipe-notes" placeholder="Any special instructions or notes…" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h2 class="section-label">Ingredients</h2>
+        <div class="ingredient-search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="ingredient-search" class="search-input" placeholder="Search for an ingredient to add…" oninput="searchIngredients()" autocomplete="off" />
+          <div id="ingredient-dropdown" class="ingredient-dropdown hidden"></div>
+        </div>
+
+        <div class="or-divider"><span>or add manually</span></div>
+
+        <div class="manual-add-row">
+          <input type="text" id="manual-name" class="manual-input" placeholder="Ingredient name" />
+          <input type="number" id="manual-amount" class="manual-input manual-sm" placeholder="Amount" min="0" step="any" />
+          <select id="manual-unit" class="manual-input manual-sm">
+            <option value="g">g</option>
+            <option value="ml">ml</option>
+            <option value="oz">oz</option>
+            <option value="cup">cup</option>
+            <option value="tbsp">tbsp</option>
+            <option value="tsp">tsp</option>
+            <option value="piece">piece</option>
+          </select>
+          <input type="number" id="manual-calories" class="manual-input manual-sm" placeholder="kcal" min="0" step="any" />
+          <button class="btn-add-manual" onclick="addManualIngredient()" title="Add ingredient">＋</button>
+        </div>
+        <div class="manual-macros-row">
+          <div class="macro-input-group">
+            <label>Protein (g)</label>
+            <input type="number" id="manual-protein" placeholder="0" min="0" step="any" />
+          </div>
+          <div class="macro-input-group">
+            <label>Carbs (g)</label>
+            <input type="number" id="manual-carbs" placeholder="0" min="0" step="any" />
+          </div>
+          <div class="macro-input-group">
+            <label>Fat (g)</label>
+            <input type="number" id="manual-fat" placeholder="0" min="0" step="any" />
+          </div>
+        </div>
+        <p class="manual-hint">Enter values per <strong>100g/ml</strong> (or total per piece)</p>
+
+
+        <div id="ingredient-list" class="ingredient-list">
+          <!-- Populated by JS -->
+        </div>
+
+        <div id="no-ingredients" class="no-ingredients">
+          <span>No ingredients added yet. Search or add manually above.</span>
+        </div>
+      </div>
+
+      <!-- Calorie Summary -->
+      <div class="summary-card" id="summary-card">
+        <div class="summary-row">
+          <span class="summary-label">Total Calories</span>
+          <span class="summary-value" id="total-cal">0 kcal</span>
+        </div>
+        
+        <div class="macro-bar-container" id="macro-bar">
+          <div class="macro-segment seg-p" style="width: 0%"></div>
+          <div class="macro-segment seg-c" style="width: 0%"></div>
+          <div class="macro-segment seg-f" style="width: 0%"></div>
+        </div>
+        
+        <div class="summary-macros">
+          <div class="macro-item">
+            <span class="macro-dot dot-p"></span>
+            <span class="macro-label">Protein</span>
+            <span class="macro-val" id="total-protein">0g</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-dot dot-c"></span>
+            <span class="macro-label">Carbs</span>
+            <span class="macro-val" id="total-carbs">0g</span>
+          </div>
+          <div class="macro-item">
+            <span class="macro-dot dot-f"></span>
+            <span class="macro-label">Fat</span>
+            <span class="macro-val" id="total-fat">0g</span>
+          </div>
+        </div>
+
+        <div class="summary-divider"></div>
+        <div class="summary-row highlight">
+          <span class="summary-label">Per Serving</span>
+          <span class="summary-value accent" id="per-serving-cal">0 kcal</span>
+        </div>
+        <div class="per-serving-macros" id="per-serving-macros">
+          <span>P: 0g</span> · <span>C: 0g</span> · <span>F: 0g</span>
+        </div>
+      </div>
+
+
+      <div class="form-actions">
+        <button class="btn-secondary" onclick="cancelForm()">Cancel</button>
+        <button class="btn-primary" onclick="saveRecipe()" id="save-btn">Save Recipe</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Page: Recipe Detail -->
+  <main class="page hidden" id="page-detail">
+    <button class="back-btn" onclick="showPage('recipes')">← Back to Recipes</button>
+    <div id="detail-content"></div>
+  </main>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="modal-overlay" class="modal-overlay hidden" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3>Delete Recipe?</h3>
+      <p>This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn-danger" id="confirm-delete-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
